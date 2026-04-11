@@ -13,6 +13,7 @@ import {
   Activity
 } from 'lucide-react';
 import useStore from '../../store/useStore';
+import SettingsDropdown from '../SettingsDropdown';
 import LayerPanel from '../Map/LayerPanel';
 
 const navItems = [
@@ -24,12 +25,19 @@ const navItems = [
   { id: 'environmental', label: 'Environmental', icon: ShieldAlert },
 ];
 
-const Navbar = () => {
+const Navbar = ({ mapTheme, setMapTheme, showLabels, setShowLabels }) => {
   const [activePanel, setActivePanel] = useState(null);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const { isLoading } = useStore();
 
   const togglePanel = (id) => {
     setActivePanel(activePanel === id ? null : id);
+    if (isSettingsOpen) setIsSettingsOpen(false);
+  };
+
+  const toggleSettings = () => {
+    setIsSettingsOpen(!isSettingsOpen);
+    if (activePanel) setActivePanel(null);
   };
 
   return (
@@ -62,22 +70,40 @@ const Navbar = () => {
       </div>
 
       {/* Right: Actions */}
-      <div className="flex items-center gap-3">
+      <div className="relative flex items-center gap-3">
         <button className="p-2.5 rounded-xl hover:bg-white/5 text-muted hover:text-white transition-300 group">
           <Search className="w-5 h-5 group-hover:scale-110 transition-200" />
         </button>
-        <button className="p-2.5 rounded-xl hover:bg-white/5 text-muted hover:text-white transition-300 group">
-          <Settings className="w-5 h-5 group-hover:rotate-45 transition-300" />
+        <button 
+          onClick={toggleSettings}
+          className={`p-2.5 rounded-xl transition-300 group ${
+            isSettingsOpen ? 'text-primary bg-primary/10' : 'text-muted hover:text-white hover:bg-white/5'
+          }`}
+        >
+          <Settings className={`w-5 h-5 group-hover:rotate-45 transition-300 ${isSettingsOpen ? 'rotate-45' : ''}`} />
         </button>
+        
         <div className="h-8 w-[1px] bg-white/10 mx-1" />
-        <div className="flex items-center gap-3 pl-2 pr-1 py-1 bg-white/5 rounded-full border border-white/5 hover:border-primary/30 cursor-pointer transition-300 group">
-          <span className="text-sm font-medium text-muted group-hover:text-white transition-200 hidden sm:inline">Admin</span>
-          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-primary to-emerald-500 flex items-center justify-center p-[1px]">
-            <div className="w-full h-full rounded-full bg-background flex items-center justify-center overflow-hidden">
-              <User className="w-5 h-5 text-primary" />
-            </div>
+        
+        <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-primary to-emerald-500 flex items-center justify-center p-[1px] cursor-pointer hover:scale-105 transition-300 shadow-lg shadow-primary/20">
+          <div className="w-full h-full rounded-full bg-background flex items-center justify-center overflow-hidden">
+            <User className="w-5 h-5 text-primary" />
           </div>
         </div>
+
+        {/* Settings Dropdown */}
+        <AnimatePresence>
+          {isSettingsOpen && (
+            <SettingsDropdown 
+              isOpen={isSettingsOpen}
+              onClose={() => setIsSettingsOpen(false)}
+              mapTheme={mapTheme}
+              setMapTheme={setMapTheme}
+              showLabels={showLabels}
+              setShowLabels={setShowLabels}
+            />
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Floating Panels Container */}
@@ -89,5 +115,6 @@ const Navbar = () => {
     </nav>
   );
 };
+
 
 export default Navbar;
