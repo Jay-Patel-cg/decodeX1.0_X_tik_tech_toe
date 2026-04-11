@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Navbar from '../components/Navbar/Navbar';
 import MapContainer from '../components/Map/MapContainer';
 import ScorePanel from '../components/ScorePanel/ScorePanel';
@@ -8,15 +8,36 @@ import useStore from '../store/useStore';
 
 const Dashboard = () => {
   const [mapMode, setMapMode] = useState('pointer'); // 'pointer' or 'area'
+  const [mapTheme, setMapTheme] = useState(() => {
+    return localStorage.getItem('mapTheme') || 'night';
+  });
+  const [showLabels, setShowLabels] = useState(true);
+  const [showHeatmap, setShowHeatmap] = useState(false);
+  
   const { currentScoreData, comparisonList } = useStore();
+
+  useEffect(() => {
+    localStorage.setItem('mapTheme', mapTheme);
+  }, [mapTheme]);
 
   return (
     <div className="relative w-screen h-screen bg-background text-text-primary overflow-hidden">
       {/* Immersive Background Map */}
-      <MapContainer currentMode={mapMode} onModeChange={setMapMode} />
+      <MapContainer 
+        currentMode={mapMode} 
+        onModeChange={setMapMode} 
+        mapTheme={mapTheme} 
+        showLabels={showLabels}
+        showHeatmap={showHeatmap}
+      />
 
       {/* Fixed Top Navbar */}
-      <Navbar />
+      <Navbar 
+        mapTheme={mapTheme} 
+        setMapTheme={setMapTheme} 
+        showLabels={showLabels}
+        setShowLabels={setShowLabels}
+      />
 
       {/* Floating Side Panels (Conditional) */}
       <AnimatePresence>
@@ -28,7 +49,7 @@ const Dashboard = () => {
 
         {comparisonList.length > 0 && (
           <div className="absolute top-24 right-6 z-30 w-96 animate-in" 
-               style={{ top: 'auto', bottom: '160px', right: '24px' }}>
+               style={{ bottom: '160px', right: '24px' }}>
             <ComparisonPanel />
           </div>
         )}
@@ -41,3 +62,4 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
+
