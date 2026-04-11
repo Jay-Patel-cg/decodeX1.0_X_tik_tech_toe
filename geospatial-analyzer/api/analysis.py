@@ -13,7 +13,8 @@ from services.recommendation_service import RecommendationService
 from services.geospatial_service import GeospatialService
 from models.schemas import (
     ScoringResponse, HeatmapResponse, IsochroneResponse, ScoringParams, 
-    GeoJSONResponse, ComparisonParams, SuitabilityMatch, APIResponse, SiteConstraints
+    GeoJSONResponse, ComparisonParams, SuitabilityMatch, APIResponse, SiteConstraints,
+    IsochroneParams
 )
 from models.spatial import SiteScore, RoadLayer
 from geoalchemy2.shape import from_shape
@@ -172,21 +173,19 @@ async def get_heatmap(
     )
     return APIResponse(data={"cells": cells}, process_time=time.time() - start)
 
-@router.get("/isochrone", response_model=APIResponse)
+@router.post("/isochrone", response_model=APIResponse)
 async def get_isochrone(
-    lat: float, 
-    lng: float, 
-    minutes: int = 15,
+    params: IsochroneParams,
     db: AsyncSession = Depends(get_db)
 ):
     start = time.time()
-    res = await IsochroneService.get_reachability_with_pop(db, lat, lng, minutes)
+    res = await IsochroneService.get_reachability_with_pop(db, params.lat, params.lng, params.minutes)
     if not res:
         raise HTTPException(status_code=404, detail="Could not generate isochrone")
     
     data = {
-        "center": [lat, lng],
-        "time_minutes": minutes,
+        "center": [params.lat, params.lng],
+        "time_minutes": params.minutes,
         "reached_population": res["reached_population"],
         "geometry": res["geometry"],
         "method": res["method"]

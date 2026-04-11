@@ -1,6 +1,6 @@
 import time
 import logging
-from fastapi import FastAPI, Depends, Request
+from fastapi import FastAPI, Depends, Request, APIRouter
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from api import ingestion, analysis
@@ -57,8 +57,12 @@ async def startup():
             pass
         await conn.run_sync(Base.metadata.create_all)
 
-app.include_router(ingestion.router)
-app.include_router(analysis.router)
+# Create API router with prefix
+api_router = APIRouter(prefix="/api/v1")
+api_router.include_router(ingestion.router)
+api_router.include_router(analysis.router)
+
+app.include_router(api_router)
 
 @app.get("/")
 async def root():

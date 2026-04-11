@@ -49,6 +49,11 @@ class ScoringParams(BaseModel):
 class ComparisonParams(BaseModel):
     locations: List[ScoringParams]
 
+class IsochroneParams(BaseModel):
+    lat: float = Field(..., ge=-90, le=90)
+    lng: float = Field(..., ge=-180, le=180)
+    minutes: int = 15
+
 # Recommendation Result
 class SuitabilityMatch(BaseModel):
     best_match: str
